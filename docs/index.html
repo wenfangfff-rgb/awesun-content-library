@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Awesun 内容库（可检索）</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="title">
+        <h1>Awesun 内容库</h1>
+        <p class="subtitle">离线可用的可检索内容库：索引检索 + 文案审校 + 内容生成（可上传到任意静态托管变成“在线链接”）</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs" role="tablist" aria-label="内容库功能">
+        <button class="tab active" id="tab-index" data-tab="index" type="button" role="tab" aria-selected="true">索引检索</button>
+        <button class="tab" id="tab-audit" data-tab="audit" type="button" role="tab" aria-selected="false">文案审校</button>
+        <button class="tab" id="tab-generate" data-tab="generate" type="button" role="tab" aria-selected="false">内容生成</button>
+      </nav>
+
+      <section class="panel">
+        <!-- Index -->
+        <div id="panel-index">
+          <div class="row">
+            <label class="field">
+              <span>搜索</span>
+              <input id="q" type="search" placeholder="标题 / 分类 / 链接关键词…" />
+            </label>
+            <label class="field">
+              <span>产品</span>
+              <select id="product"></select>
+            </label>
+            <label class="field">
+              <span>分类</span>
+              <select id="category"></select>
+            </label>
+            <label class="field">
+              <span>状态</span>
+              <select id="status">
+                <option value="">全部</option>
+                <option value="显示">显示</option>
+                <option value="隐藏">隐藏</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>语言</span>
+              <select id="lang"></select>
+            </label>
+            <label class="field">
+              <span>排序</span>
+              <select id="sort">
+                <option value="clicks_desc">点击数 ↓</option>
+                <option value="likes_desc">点赞数 ↓</option>
+                <option value="id_desc">ID ↓</option>
+                <option value="title_asc">标题 A→Z</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row row-actions">
+            <button id="reset" type="button">重置</button>
+            <div class="stats" id="stats"></div>
+          </div>
+        </div>
+
+        <!-- Audit -->
+        <div id="panel-audit" class="hidden">
+          <div class="row">
+            <label class="field field-wide">
+              <span>粘贴要审校的文章/推文草稿（中文或英文都可）</span>
+              <textarea id="auditText" rows="8" placeholder="把你要发布的内容粘贴到这里…"></textarea>
+            </label>
+          </div>
+          <div class="row row-actions">
+            <div class="row-left">
+              <button id="auditBtn" type="button">开始审校</button>
+              <button id="auditClear" type="button" class="ghost">清空</button>
+            </div>
+            <div class="stats" id="auditStats"></div>
+          </div>
+          <div id="auditResult" class="result"></div>
+        </div>
+
+        <!-- Generate -->
+        <div id="panel-generate" class="hidden">
+          <div class="row">
+            <label class="field">
+              <span>受众</span>
+              <select id="genAudience">
+                <option value="B2B IT support">B2B IT support</option>
+                <option value="Remote work / productivity">Remote work / productivity</option>
+                <option value="Education / training">Education / training</option>
+                <option value="Gaming / streaming">Gaming / streaming</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>目标</span>
+              <select id="genGoal">
+                <option value="Awareness">Awareness</option>
+                <option value="Lead / trial">Lead / trial</option>
+                <option value="Tutorial / how-to">Tutorial / how-to</option>
+                <option value="Engagement">Engagement</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>输出形式</span>
+              <select id="genFormat">
+                <option value="X single tweets (10)">X single tweets (10)</option>
+                <option value="X thread (7-9 tweets)">X thread (7-9 tweets)</option>
+                <option value="Blog outline">Blog outline</option>
+                <option value="FAQ draft">FAQ draft</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>产品（用于挑选事实库）</span>
+              <select id="genProduct"></select>
+            </label>
+            <label class="field field-wide">
+              <span>需求补充（可选）</span>
+              <input id="genExtra" type="text" placeholder="例如：强调安全、跨平台、远程支持效率；避免提价格；语气更克制等…" />
+            </label>
+          </div>
+          <div class="row row-actions">
+            <div class="row-left">
+              <button id="genBtn" type="button">生成写作提示词</button>
+              <button id="genCopy" type="button" class="ghost">复制提示词</button>
+            </div>
+            <div class="stats" id="genStats"></div>
+          </div>
+          <div class="result">
+            <div class="result-title">写作提示词（复制后粘贴给任何大模型即可生成英文内容）</div>
+            <textarea id="genPrompt" rows="10" placeholder="点击“生成写作提示词”后出现在这里…"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="table-wrap">
+        <table class="table" id="table">
+          <thead>
+            <tr>
+              <th style="width: 92px">产品</th>
+              <th style="width: 92px">文章ID</th>
+              <th>标题</th>
+              <th style="width: 220px">分类</th>
+              <th style="width: 80px">状态</th>
+              <th style="width: 140px">语言</th>
+              <th style="width: 84px">点击</th>
+              <th style="width: 84px">点赞</th>
+              <th style="width: 84px">分享</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="hint">
+          提示：这是静态页面，直接双击打开也能用。若要“在线可分享链接”，把整个 <code>awesun_library</code> 目录上传到 GitHub Pages / Vercel / Netlify 等静态托管即可。
+        </div>
+      </div>
+    </footer>
+
+    <script src="./articles.js"></script>
+    <script src="./facts.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
